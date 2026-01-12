@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gurgenMusicLab</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splash-screen">
+        <div class="splash-content">
+            <img src="assets/images/app_logo.svg" alt="Logo" class="splash-logo">
+            <h1 class="splash-title"><span class="light">gurgen</span><span class="bold">MusicLab</span></h1>
+        </div>
+        <audio id="launch-audio" src="assets/sounds/launch_sound.wav" preload="auto"></audio>
+    </div>
+
+    <!-- App Container (hidden during splash) -->
+    <div class="app-container hidden" id="app-container">
+        <!-- Custom Title Bar -->
+        <div class="titlebar" id="titlebar">
+            <div class="titlebar-drag">
+                <img src="assets/images/app_logo.svg" alt="Logo" class="titlebar-logo">
+                <span class="titlebar-title">gurgenMusicLab</span>
+            </div>
+            <div class="titlebar-controls">
+                <button class="titlebar-btn" id="minimize-btn" title="Minimize">
+                    <img src="assets/images/minimize.svg" alt="Minimize">
+                </button>
+                <button class="titlebar-btn titlebar-btn-close" id="close-btn" title="Close">
+                    <img src="assets/images/close.svg" alt="Close">
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Sidebar Navigation -->
+            <nav class="sidebar">
+                <button class="nav-btn active" data-page="arrangement" title="Arrangement">
+                    <img src="assets/images/arrangement.svg" alt="Arrangement">
+                    <span>Arrange</span>
+                </button>
+                <button class="nav-btn" data-page="lead" title="Lead">
+                    <img src="assets/images/lead.svg" alt="Lead">
+                    <span>Lead</span>
+                </button>
+                <button class="nav-btn" data-page="bass" title="Bass">
+                    <img src="assets/images/bass.svg" alt="Bass">
+                    <span>Bass</span>
+                </button>
+                <button class="nav-btn" data-page="drums" title="Drums">
+                    <img src="assets/images/drums.svg" alt="Drums">
+                    <span>Drums</span>
+                </button>
+                <div class="nav-spacer"></div>
+                <button class="nav-btn" data-page="settings" title="Settings">
+                    <img src="assets/images/settings.svg" alt="Settings">
+                    <span>Settings</span>
+                </button>
+            </nav>
+
+            <!-- Content Area -->
+            <main class="content">
+                <!-- Arrangement Page -->
+                <div class="page active" id="page-arrangement">
+                    <div class="arrangement-layout">
+                        <!-- Left: Arrangement List -->
+                        <div class="arrangement-sidebar">
+                            <div class="arrangement-sidebar-header">
+                                <h2>Arrangements</h2>
+                                <button class="icon-btn" id="new-arrangement-btn" title="New Arrangement">
+                                    <img src="assets/images/plus.svg" alt="New">
+                                </button>
+                            </div>
+                            <div class="arrangement-list" id="arrangement-list">
+                                <!-- Arrangements will be populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Right: Arrangement Details -->
+                        <div class="arrangement-main">
+                            <!-- No arrangement selected state -->
+                            <div class="no-arrangement-selected" id="no-arrangement-view">
+                                <div class="placeholder-icon">
+                                    <img src="assets/images/folder.svg" alt="">
+                                </div>
+                                <p>Select or create an arrangement</p>
+                            </div>
+
+                            <!-- Arrangement editor (hidden by default) -->
+                            <div class="arrangement-editor hidden" id="arrangement-editor">
+                                <div class="arrangement-header">
+                                    <div class="arrangement-info">
+                                        <input type="text" class="arrangement-name-input" id="arrangement-name" placeholder="Arrangement Name">
+                                        <div class="arrangement-meta">
+                                            <div class="meta-item">
+                                                <label>BPM</label>
+                                                <input type="number" id="arrangement-bpm" min="40" max="300" value="120">
+                                            </div>
+                                            <div class="meta-item">
+                                                <label>Time Sig</label>
+                                                <select id="arrangement-time-sig">
+                                                    <option value="4">4/4</option>
+                                                    <option value="3">3/4</option>
+                                                    <option value="5">5/4</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="arrangement-controls">
+                                        <button class="control-btn" id="play-btn" title="Play">
+                                            <img src="assets/images/play.svg" alt="Play">
+                                        </button>
+                                        <button class="control-btn" id="stop-btn" title="Stop">
+                                            <img src="assets/images/stop.svg" alt="Stop">
+                                        </button>
+                                        <button class="control-btn toggle-btn" id="metronome-btn" title="Metronome">
+                                            <img src="assets/images/metronome.svg" alt="Metronome">
+                                        </button>
+                                        <button class="control-btn record-btn" id="record-btn" title="Record">
+                                            <img src="assets/images/record.svg" alt="Record">
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Playback Time Display -->
+                                <div class="playback-display">
+                                    <div class="playback-time" id="playback-time">0:00.0</div>
+                                </div>
+
+                                <!-- Recording Settings (shown when record is clicked) -->
+                                <div class="recording-settings hidden" id="recording-settings">
+                                    <h3>New Recording</h3>
+                                    <div class="recording-options">
+                                        <div class="option-group">
+                                            <label>Instrument</label>
+                                            <select id="record-instrument">
+                                                <option value="lead">Lead</option>
+                                                <option value="bass">Bass</option>
+                                                <option value="drums">Drums</option>
+                                            </select>
+                                        </div>
+                                        <div class="option-group">
+                                            <label>Quantize</label>
+                                            <select id="record-quantize">
+                                                <option value="none">None</option>
+                                                <option value="quarter">Quarter Note</option>
+                                            </select>
+                                        </div>
+                                        <button class="primary-btn" id="start-recording-btn">
+                                            Start Recording
+                                        </button>
+                                        <button class="secondary-btn" id="cancel-recording-btn">
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Recording indicator -->
+                                <div class="recording-indicator hidden" id="recording-indicator">
+                                    <span class="rec-dot"></span>
+                                    <span>Recording...</span>
+                                </div>
+
+                                <!-- Recordings List -->
+                                <div class="recordings-section">
+                                    <div class="recordings-header">
+                                        <h3>Recordings</h3>
+                                    </div>
+                                    <div class="recordings-list" id="recordings-list">
+                                        <!-- Recordings will be populated by JS -->
+                                    </div>
+                                    <div class="no-recordings" id="no-recordings">
+                                        <p>No recordings yet. Click record to start.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lead Page -->
+                <div class="page" id="page-lead">
+                    <div class="page-header">
+                        <h1>Lead Synthesizer</h1>
+                    </div>
+                    <div class="visualizer-container small">
+                        <canvas id="lead-visualizer" class="visualizer"></canvas>
+                    </div>
+                    <div class="keyboard-container">
+                        <div class="keyboard" id="keyboard-lead">
+                            <!-- Keys will be generated by JavaScript -->
+                        </div>
+                    </div>
+                    <!-- Stop Recording Button (shown during recording) -->
+                    <div class="stop-recording-floating hidden" id="stop-recording-lead">
+                        <button class="stop-recording-btn" data-instrument="lead">
+                            <img src="assets/images/stop.svg" alt="Stop"> Stop Recording
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bass Page -->
+                <div class="page" id="page-bass">
+                    <div class="page-header">
+                        <h1>Bass Synthesizer</h1>
+                    </div>
+                    <div class="visualizer-container small">
+                        <canvas id="bass-visualizer" class="visualizer"></canvas>
+                    </div>
+                    <div class="keyboard-container">
+                        <div class="keyboard" id="keyboard-bass">
+                            <!-- Keys will be generated by JavaScript -->
+                        </div>
+                    </div>
+                    <!-- Stop Recording Button (shown during recording) -->
+                    <div class="stop-recording-floating hidden" id="stop-recording-bass">
+                        <button class="stop-recording-btn" data-instrument="bass">
+                            <img src="assets/images/stop.svg" alt="Stop"> Stop Recording
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Drums Page -->
+                <div class="page" id="page-drums">
+                    <div class="page-header">
+                        <h1>Drum Machine</h1>
+                    </div>
+                    <div class="visualizer-container small">
+                        <canvas id="drums-visualizer" class="visualizer"></canvas>
+                    </div>
+                    <div class="drums-container">
+                        <div class="drum-pads" id="drum-pads">
+                            <div class="drum-pad" data-drum="kick" data-key="s">
+                                <div class="pad-inner">
+                                    <span class="pad-name">KICK</span>
+                                    <span class="pad-key">S</span>
+                                </div>
+                            </div>
+                            <div class="drum-pad" data-drum="snare" data-key="j">
+                                <div class="pad-inner">
+                                    <span class="pad-name">SNARE</span>
+                                    <span class="pad-key">J</span>
+                                </div>
+                            </div>
+                            <div class="drum-pad" data-drum="hihat" data-key="k">
+                                <div class="pad-inner">
+                                    <span class="pad-name">HI-HAT</span>
+                                    <span class="pad-key">K</span>
+                                </div>
+                            </div>
+                            <div class="drum-pad" data-drum="crash" data-key="l">
+                                <div class="pad-inner">
+                                    <span class="pad-name">CRASH</span>
+                                    <span class="pad-key">L</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Stop Recording Button (shown during recording) -->
+                    <div class="stop-recording-floating hidden" id="stop-recording-drums">
+                        <button class="stop-recording-btn" data-instrument="drums">
+                            <img src="assets/images/stop.svg" alt="Stop"> Stop Recording
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div class="page" id="page-settings">
+                    <div class="page-header">
+                        <h1>Settings</h1>
+                    </div>
+                    <div class="settings-container">
+                        <div class="settings-section">
+                            <h2>Volume</h2>
+                            <div class="setting-row">
+                                <label>
+                                    <img src="assets/images/volume.svg" alt="" class="setting-icon">
+                                    Master Volume
+                                </label>
+                                <div class="slider-container">
+                                    <input type="range" id="master-volume" min="0" max="100" value="75">
+                                    <span class="slider-value" id="master-volume-value">75%</span>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <label>Lead Volume</label>
+                                <div class="slider-container">
+                                    <input type="range" id="lead-volume" min="0" max="100" value="75">
+                                    <span class="slider-value" id="lead-volume-value">75%</span>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <label>Bass Volume</label>
+                                <div class="slider-container">
+                                    <input type="range" id="bass-volume" min="0" max="100" value="75">
+                                    <span class="slider-value" id="bass-volume-value">75%</span>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <label>Drums Volume</label>
+                                <div class="slider-container">
+                                    <input type="range" id="drums-volume" min="0" max="100" value="75">
+                                    <span class="slider-value" id="drums-volume-value">75%</span>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <label>Metronome Volume</label>
+                                <div class="slider-container">
+                                    <input type="range" id="metronome-volume" min="0" max="100" value="50">
+                                    <span class="slider-value" id="metronome-volume-value">50%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <h2>Key Bindings</h2>
+                            <p class="keybindings-hint">Click on a key box and press a new key to rebind</p>
+                            <div class="keybindings-editor">
+                                <div class="keybinding-group">
+                                    <h3>Lead & Bass</h3>
+                                    <div class="keybinding-row-edit">
+                                        <div class="keybind-item"><span class="note">C</span><input type="text" class="key-input" data-note="0" value="A" readonly></div>
+                                        <div class="keybind-item"><span class="note">C#</span><input type="text" class="key-input" data-note="1" value="W" readonly></div>
+                                        <div class="keybind-item"><span class="note">D</span><input type="text" class="key-input" data-note="2" value="S" readonly></div>
+                                        <div class="keybind-item"><span class="note">D#</span><input type="text" class="key-input" data-note="3" value="E" readonly></div>
+                                    </div>
+                                    <div class="keybinding-row-edit">
+                                        <div class="keybind-item"><span class="note">E</span><input type="text" class="key-input" data-note="4" value="D" readonly></div>
+                                        <div class="keybind-item"><span class="note">F</span><input type="text" class="key-input" data-note="5" value="F" readonly></div>
+                                        <div class="keybind-item"><span class="note">F#</span><input type="text" class="key-input" data-note="6" value="T" readonly></div>
+                                        <div class="keybind-item"><span class="note">G</span><input type="text" class="key-input" data-note="7" value="G" readonly></div>
+                                    </div>
+                                    <div class="keybinding-row-edit">
+                                        <div class="keybind-item"><span class="note">G#</span><input type="text" class="key-input" data-note="8" value="Y" readonly></div>
+                                        <div class="keybind-item"><span class="note">A</span><input type="text" class="key-input" data-note="9" value="H" readonly></div>
+                                        <div class="keybind-item"><span class="note">A#</span><input type="text" class="key-input" data-note="10" value="U" readonly></div>
+                                        <div class="keybind-item"><span class="note">B</span><input type="text" class="key-input" data-note="11" value="J" readonly></div>
+                                    </div>
+                                    <div class="keybinding-row-edit">
+                                        <div class="keybind-item"><span class="note">C+</span><input type="text" class="key-input" data-note="12" value="K" readonly></div>
+                                    </div>
+                                </div>
+                                <div class="keybinding-group">
+                                    <h3>Drums</h3>
+                                    <div class="keybinding-row-edit">
+                                        <div class="keybind-item"><span class="note">Kick</span><input type="text" class="key-input drum-key" data-drum="kick" value="S" readonly></div>
+                                        <div class="keybind-item"><span class="note">Snare</span><input type="text" class="key-input drum-key" data-drum="snare" value="J" readonly></div>
+                                    </div>
+                                    <div class="keybinding-row-edit">
+                                        <div class="keybind-item"><span class="note">Hi-Hat</span><input type="text" class="key-input drum-key" data-drum="hihat" value="K" readonly></div>
+                                        <div class="keybind-item"><span class="note">Crash</span><input type="text" class="key-input drum-key" data-drum="crash" value="L" readonly></div>
+                                    </div>
+                                    <button class="secondary-btn reset-keybinds-btn" id="reset-keybinds">Reset to Default</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="settings-section about-section">
+                            <h2>About</h2>
+                            <p class="about-text">
+                                <strong>gurgenMusicLab</strong><br>
+                                A minimal, primitive music creation tool to promote creativity.<br>
+                                <span class="version">Version 1.0.0</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- New Arrangement Modal -->
+    <div class="modal-overlay hidden" id="new-arrangement-modal">
+        <div class="modal">
+            <h2>New Arrangement</h2>
+            <div class="modal-content">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="new-arrangement-name" placeholder="My Arrangement">
+                </div>
+                <div class="form-group">
+                    <label>BPM</label>
+                    <input type="number" id="new-arrangement-bpm" min="40" max="300" value="120">
+                </div>
+                <div class="form-group">
+                    <label>Time Signature</label>
+                    <select id="new-arrangement-time-sig">
+                        <option value="4">4/4</option>
+                        <option value="3">3/4</option>
+                        <option value="5">5/4</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="secondary-btn" id="cancel-new-arrangement">Cancel</button>
+                <button class="primary-btn" id="create-arrangement">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay hidden" id="delete-modal">
+        <div class="modal">
+            <h2 id="delete-modal-title">Delete Item</h2>
+            <p class="modal-text" id="delete-modal-text">Are you sure you want to delete this item?</p>
+            <div class="modal-actions">
+                <button class="secondary-btn" id="cancel-delete">Cancel</button>
+                <button class="danger-btn" id="confirm-delete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Countdown Overlay (visible on all pages) -->
+    <div class="countdown-overlay hidden" id="countdown-overlay">
+        <div class="countdown-beat" id="countdown-beat">8</div>
+        <div class="countdown-bar" id="countdown-bar">Get Ready...</div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
